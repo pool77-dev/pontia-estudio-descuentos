@@ -1,0 +1,15 @@
+[project]
+name = "entregable-graficos"
+version = "0.1.0"
+description = "Estudio de descuentos y rentabilidad en Superstore"
+requires-python = ">=3.13"
+dependencies = [
+    "pandas",
+    "numpy",
+    "matplotlib",
+    "seaborn",
+    "openpyxl",
+    "python-calamine",
+    "ipykernel",
+    "plotly",
+]

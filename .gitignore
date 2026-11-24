@@ -1,0 +1,10 @@
+# Entorno virtual y cachés
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Datos pesados o locales (descomenta si no quieres subir el Excel/CSV)
+# *.xls
+# *.xlsx
+# *.csv
