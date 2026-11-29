@@ -31,3 +31,6 @@ Manipulación y limpieza de datos: pandas, openpyxl, python-calamine
 Visualización interactiva: plotly (plotly.express, plotly.io)
 
 Exportación y reporting: jupyter, nbformat, nbconvert
+
+Pendiente exportar
+
