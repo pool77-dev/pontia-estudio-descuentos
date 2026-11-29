@@ -8233,48 +8233,47 @@ Note: you may need to restart the kernel to use updated packages.
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [35]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [55]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">plotly.express</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">px</span>
 
-<span class="c1"># 1. Precio de venta por unidad (evitando división por cero si Quantity fuera 0)</span>
-<span class="n">df</span><span class="p">[</span><span class="s2">"sales_quantity"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span>
-    <span class="n">df</span><span class="p">[</span><span class="s2">"Quantity"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="n">df</span><span class="p">[</span><span class="s2">"Sales"</span><span class="p">]</span> <span class="o">/</span> <span class="n">df</span><span class="p">[</span><span class="s2">"Quantity"</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+<span class="c1"># 1. Margen sobre ventas (evitando divisiones por cero)</span>
+<span class="n">df</span><span class="p">[</span><span class="s2">"margen_pct"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">"Sales"</span><span class="p">]</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">,</span> <span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">"Profit"</span><span class="p">]</span> <span class="o">/</span> <span class="n">df</span><span class="p">[</span><span class="s2">"Sales"</span><span class="p">])</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+
+<span class="c1"># 2. Resumen por Sub-Category y presencia de descuento</span>
+<span class="n">subcat_resumen</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">df</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"Sub-Category"</span><span class="p">,</span> <span class="s2">"flag_descuento"</span><span class="p">],</span> <span class="n">as_index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span>
+        <span class="n">ventas</span><span class="o">=</span><span class="p">(</span><span class="s2">"Sales"</span><span class="p">,</span> <span class="s2">"sum"</span><span class="p">),</span> <span class="n">beneficio</span><span class="o">=</span><span class="p">(</span><span class="s2">"Profit"</span><span class="p">,</span> <span class="s2">"sum"</span><span class="p">),</span> <span class="n">pedidos</span><span class="o">=</span><span class="p">(</span><span class="s2">"Sales"</span><span class="p">,</span> <span class="s2">"count"</span><span class="p">)</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+<span class="n">subcat_resumen</span><span class="p">[</span><span class="s2">"margen_pct"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span>
+    <span class="n">subcat_resumen</span><span class="p">[</span><span class="s2">"ventas"</span><span class="p">]</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">,</span>
+    <span class="p">(</span><span class="n">subcat_resumen</span><span class="p">[</span><span class="s2">"beneficio"</span><span class="p">]</span> <span class="o">/</span> <span class="n">subcat_resumen</span><span class="p">[</span><span class="s2">"ventas"</span><span class="p">])</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span>
+    <span class="mi">0</span><span class="p">,</span>
 <span class="p">)</span>
 
-<span class="c1"># 2. Beneficio por unidad</span>
-<span class="n">df</span><span class="p">[</span><span class="s2">"profit_quantity"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span>
-    <span class="n">df</span><span class="p">[</span><span class="s2">"Quantity"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="n">df</span><span class="p">[</span><span class="s2">"Profit"</span><span class="p">]</span> <span class="o">/</span> <span class="n">df</span><span class="p">[</span><span class="s2">"Quantity"</span><span class="p">],</span> <span class="n">np</span><span class="o">.</span><span class="n">nan</span>
+<span class="c1"># Top subcategorías con mayor pérdida neta</span>
+<span class="n">peores_subcat</span> <span class="o">=</span> <span class="n">subcat_resumen</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"beneficio"</span><span class="p">)</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">12</span><span class="p">)</span>
+
+<span class="n">fig_subcat</span> <span class="o">=</span> <span class="n">px</span><span class="o">.</span><span class="n">bar</span><span class="p">(</span>
+    <span class="n">peores_subcat</span><span class="p">,</span>
+    <span class="n">x</span><span class="o">=</span><span class="s2">"beneficio"</span><span class="p">,</span>
+    <span class="n">y</span><span class="o">=</span><span class="s2">"Sub-Category"</span><span class="p">,</span>
+    <span class="n">color</span><span class="o">=</span><span class="s2">"flag_descuento"</span><span class="p">,</span>
+    <span class="n">orientation</span><span class="o">=</span><span class="s2">"h"</span><span class="p">,</span>
+    <span class="n">text_auto</span><span class="o">=</span><span class="s2">".2s"</span><span class="p">,</span>
+    <span class="n">title</span><span class="o">=</span><span class="s2">"Beneficio por Subcategoría según uso de descuento"</span><span class="p">,</span>
+    <span class="n">labels</span><span class="o">=</span><span class="p">{</span>
+        <span class="s2">"beneficio"</span><span class="p">:</span> <span class="s2">"Beneficio ($)"</span><span class="p">,</span>
+        <span class="s2">"Sub-Category"</span><span class="p">:</span> <span class="s2">"Subcategoría"</span><span class="p">,</span>
+        <span class="s2">"flag_descuento"</span><span class="p">:</span> <span class="s2">"Con descuento"</span><span class="p">,</span>
+    <span class="p">},</span>
 <span class="p">)</span>
-
-<span class="c1"># 3. Marca de descuento: "Con Descuento" si Discount &gt; 0, "Sin Descuento" si no</span>
-<span class="n">df</span><span class="p">[</span><span class="s2">"flag_descuento"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span>
-    <span class="n">df</span><span class="p">[</span><span class="s2">"Discount"</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"Con Descuento"</span><span class="p">,</span> <span class="s2">"Sin Descuento"</span>
-<span class="p">)</span>
-
-<span class="c1"># 4. Año de la fecha de la operación de venta</span>
-<span class="n">df</span><span class="p">[</span><span class="s2">"Order Date"</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">to_datetime</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">"Order Date"</span><span class="p">])</span>
-<span class="n">df</span><span class="p">[</span><span class="s2">"Year"</span><span class="p">]</span> <span class="o">=</span> <span class="n">df</span><span class="p">[</span><span class="s2">"Order Date"</span><span class="p">]</span><span class="o">.</span><span class="n">dt</span><span class="o">.</span><span class="n">year</span>
-
-<span class="c1"># Comprobación rápida</span>
-<span class="n">cols_nuevas</span> <span class="o">=</span> <span class="p">[</span>
-    <span class="s2">"Sales"</span><span class="p">,</span>
-    <span class="s2">"Quantity"</span><span class="p">,</span>
-    <span class="s2">"sales_quantity"</span><span class="p">,</span>
-    <span class="s2">"Profit"</span><span class="p">,</span>
-    <span class="s2">"profit_quantity"</span><span class="p">,</span>
-    <span class="s2">"Discount"</span><span class="p">,</span>
-    <span class="s2">"flag_descuento"</span><span class="p">,</span>
-    <span class="s2">"Order Date"</span><span class="p">,</span>
-    <span class="s2">"Year"</span><span class="p">,</span>
-<span class="p">]</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="n">cols_nuevas</span><span class="p">]</span><span class="o">.</span><span class="n">head</span><span class="p">())</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Conteo de flag_descuento:"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">"flag_descuento"</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">(</span><span class="n">dropna</span><span class="o">=</span><span class="kc">False</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">Años presentes:"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">df</span><span class="p">[</span><span class="s2">"Year"</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">sort_index</span><span class="p">())</span>
+<span class="n">fig_subcat</span><span class="o">.</span><span class="n">update_layout</span><span class="p">(</span><span class="n">yaxis</span><span class="o">=</span><span class="p">{</span><span class="s2">"categoryorder"</span><span class="p">:</span> <span class="s2">"total ascending"</span><span class="p">})</span>
+<span class="n">fig_subcat</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
 </pre></div>
 </div>
 </div>
@@ -8286,35 +8285,32 @@ Note: you may need to restart the kernel to use updated packages.
 <div class="jp-OutputArea jp-Cell-outputArea">
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>      Sales  Quantity  sales_quantity    Profit  profit_quantity  Discount  \
-0  261.9600         2        130.9800   41.9136          20.9568      0.00   
-1  731.9400         3        243.9800  219.5820          73.1940      0.00   
-2   14.6200         2          7.3100    6.8714           3.4357      0.00   
-3  957.5775         5        191.5155 -383.0310         -76.6062      0.45   
-4   22.3680         2         11.1840    2.5164           1.2582      0.20   
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div style="height:525px; width:100%;"> <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script><script>if (window.MathJax && window.MathJax.Hub && window.MathJax.Hub.Config) {window.MathJax.Hub.Config({SVG: {font: "STIX-Web"}});}</script> <div class="plotly-graph-div" id="6fe0a5f4-8913-44ea-9f60-0324c28c4deb" style="height:100%; width:100%;"></div> <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("6fe0a5f4-8913-44ea-9f60-0324c28c4deb")) {                    Plotly.newPlot(                        "6fe0a5f4-8913-44ea-9f60-0324c28c4deb",                        [{"hovertemplate":"Con descuento=Con Descuento\u003cbr\u003eBeneficio ($)=%{x}\u003cbr\u003eSubcategor\u00eda=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"Con Descuento","marker":{"color":"#636efa","pattern":{"shape":""}},"name":"Con Descuento","orientation":"h","showlegend":true,"textposition":"auto","texttemplate":"%{x:.2s}","x":{"dtype":"f8","bdata":"L5Cg+HFG3sBNe4MvRDLXwJNc\u002fkMipsLApyO5\u002fFfCwcAyuycPu7WzwNw9eVhYmbDAybq4jaaZrcATFD\u002fG\u002fLamwF26SQwClXJAEoPAyqGQkUDkP6TfvuyRQA=="},"xaxis":"x","y":["Tables","Machines","Bookcases","Binders","Appliances","Storage","Furnishings","Supplies","Fasteners","Labels","Art"],"yaxis":"y","type":"bar"},{"hovertemplate":"Con descuento=Sin Descuento\u003cbr\u003eBeneficio ($)=%{x}\u003cbr\u003eSubcategor\u00eda=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"Sin Descuento","marker":{"color":"#EF553B","pattern":{"shape":""}},"name":"Sin Descuento","orientation":"h","showlegend":true,"textposition":"auto","texttemplate":"%{x:.2s}","x":{"dtype":"f8","bdata":"HcnlP6RhhEA="},"xaxis":"x","y":["Fasteners"],"yaxis":"y","type":"bar"}],                        {"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermap":[{"type":"scattermap","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05}}},"xaxis":{"anchor":"y","domain":[0.0,1.0],"title":{"text":"Beneficio ($)"}},"yaxis":{"anchor":"x","domain":[0.0,1.0],"title":{"text":"Subcategor\u00eda"},"categoryorder":"total ascending"},"legend":{"title":{"text":"Con descuento"},"tracegroupgap":0},"title":{"text":"Beneficio por Subcategor\u00eda seg\u00fan uso de descuento"},"barmode":"relative"},                        {"responsive": true}                    ).then(function(){
+                            
+var gd = document.getElementById('6fe0a5f4-8913-44ea-9f60-0324c28c4deb');
+var x = new MutationObserver(function (mutations, observer) {{
+        var display = window.getComputedStyle(gd).display;
+        if (!display || display === 'none') {{
+            console.log([gd, 'removed!']);
+            Plotly.purge(gd);
+            observer.disconnect();
+        }}
+}});
 
-  flag_descuento Order Date  Year  
-0  Sin Descuento 2016-11-08  2016  
-1  Sin Descuento 2016-11-08  2016  
-2  Sin Descuento 2016-06-12  2016  
-3  Con Descuento 2015-10-11  2015  
-4  Con Descuento 2015-10-11  2015  
+// Listen for the removal of the full notebook cells
+var notebookContainer = gd.closest('#notebook-container');
+if (notebookContainer) {{
+    x.observe(notebookContainer, {childList: true});
+}}
 
-Conteo de flag_descuento:
-flag_descuento
-Con Descuento    5196
-Sin Descuento    4798
-Name: count, dtype: int64
+// Listen for the clearing of the current output cell
+var outputEl = gd.closest('.output');
+if (outputEl) {{
+    x.observe(outputEl, {childList: true});
+}}
 
-Años presentes:
-Year
-2014    1993
-2015    2102
-2016    2587
-2017    3312
-Name: count, dtype: int64
-</pre>
+                        })                };            </script> </div>
 </div>
 </div>
 </div>
@@ -12298,6 +12294,79 @@ if (outputEl) {{
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [56]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">reg_seg</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">df</span><span class="o">.</span><span class="n">groupby</span><span class="p">([</span><span class="s2">"Region"</span><span class="p">,</span> <span class="s2">"Segment"</span><span class="p">,</span> <span class="s2">"flag_descuento"</span><span class="p">],</span> <span class="n">as_index</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span>
+        <span class="n">ventas</span><span class="o">=</span><span class="p">(</span><span class="s2">"Sales"</span><span class="p">,</span> <span class="s2">"sum"</span><span class="p">),</span> <span class="n">beneficio</span><span class="o">=</span><span class="p">(</span><span class="s2">"Profit"</span><span class="p">,</span> <span class="s2">"sum"</span><span class="p">)</span>
+    <span class="p">)</span>
+<span class="p">)</span>
+<span class="n">reg_seg</span><span class="p">[</span><span class="s2">"margen_pct"</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span>
+    <span class="n">reg_seg</span><span class="p">[</span><span class="s2">"ventas"</span><span class="p">]</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">,</span> <span class="p">(</span><span class="n">reg_seg</span><span class="p">[</span><span class="s2">"beneficio"</span><span class="p">]</span> <span class="o">/</span> <span class="n">reg_seg</span><span class="p">[</span><span class="s2">"ventas"</span><span class="p">])</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">0</span>
+<span class="p">)</span>
+
+<span class="n">fig_margen</span> <span class="o">=</span> <span class="n">px</span><span class="o">.</span><span class="n">bar</span><span class="p">(</span>
+    <span class="n">reg_seg</span><span class="p">,</span>
+    <span class="n">x</span><span class="o">=</span><span class="s2">"Region"</span><span class="p">,</span>
+    <span class="n">y</span><span class="o">=</span><span class="s2">"margen_pct"</span><span class="p">,</span>
+    <span class="n">color</span><span class="o">=</span><span class="s2">"flag_descuento"</span><span class="p">,</span>
+    <span class="n">facet_col</span><span class="o">=</span><span class="s2">"Segment"</span><span class="p">,</span>
+    <span class="n">barmode</span><span class="o">=</span><span class="s2">"group"</span><span class="p">,</span>
+    <span class="n">text_auto</span><span class="o">=</span><span class="s2">".1f"</span><span class="p">,</span>
+    <span class="n">title</span><span class="o">=</span><span class="s2">"Margen sobre ventas (%) por Región, Segmento y Descuento"</span><span class="p">,</span>
+    <span class="n">labels</span><span class="o">=</span><span class="p">{</span>
+        <span class="s2">"margen_pct"</span><span class="p">:</span> <span class="s2">"Margen sobre ventas (%)"</span><span class="p">,</span>
+        <span class="s2">"flag_descuento"</span><span class="p">:</span> <span class="s2">"Con descuento"</span><span class="p">,</span>
+    <span class="p">},</span>
+<span class="p">)</span>
+<span class="n">fig_margen</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div style="height:525px; width:100%;"> <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script><script>if (window.MathJax && window.MathJax.Hub && window.MathJax.Hub.Config) {window.MathJax.Hub.Config({SVG: {font: "STIX-Web"}});}</script> <div class="plotly-graph-div" id="6236026b-4d38-4893-a010-fe1dced54fa6" style="height:100%; width:100%;"></div> <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("6236026b-4d38-4893-a010-fe1dced54fa6")) {                    Plotly.newPlot(                        "6236026b-4d38-4893-a010-fe1dced54fa6",                        [{"alignmentgroup":"True","hovertemplate":"Con descuento=Con Descuento\u003cbr\u003eSegment=Consumer\u003cbr\u003eRegion=%{x}\u003cbr\u003eMargen sobre ventas (%)=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"Con Descuento","marker":{"color":"#636efa","pattern":{"shape":""}},"name":"Con Descuento","offsetgroup":"Con Descuento","orientation":"v","showlegend":true,"textposition":"auto","texttemplate":"%{y:.1f}","x":["Central","East","South","West"],"xaxis":"x","y":{"dtype":"f8","bdata":"\u002fj6Q0rjtMcC2vA2T6koRwAJYx8RBMCDABA2LRMLxHkA="},"yaxis":"y","type":"bar"},{"alignmentgroup":"True","hovertemplate":"Con descuento=Con Descuento\u003cbr\u003eSegment=Corporate\u003cbr\u003eRegion=%{x}\u003cbr\u003eMargen sobre ventas (%)=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"Con Descuento","marker":{"color":"#636efa","pattern":{"shape":""}},"name":"Con Descuento","offsetgroup":"Con Descuento","orientation":"v","showlegend":false,"textposition":"auto","texttemplate":"%{y:.1f}","x":["Central","East","South","West"],"xaxis":"x2","y":{"dtype":"f8","bdata":"GFghmcRGJMBqjJXT5CwkwKEizkZuEifA49mSaO2nIUA="},"yaxis":"y2","type":"bar"},{"alignmentgroup":"True","hovertemplate":"Con descuento=Con Descuento\u003cbr\u003eSegment=Home Office\u003cbr\u003eRegion=%{x}\u003cbr\u003eMargen sobre ventas (%)=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"Con Descuento","marker":{"color":"#636efa","pattern":{"shape":""}},"name":"Con Descuento","offsetgroup":"Con Descuento","orientation":"v","showlegend":false,"textposition":"auto","texttemplate":"%{y:.1f}","x":["Central","East","South","West"],"xaxis":"x3","y":{"dtype":"f8","bdata":"uUlDrMfWH8ChXb3TBvsVQOBYgFfSTyHAkWfCB3ppDkA="},"yaxis":"y3","type":"bar"},{"alignmentgroup":"True","hovertemplate":"Con descuento=Sin Descuento\u003cbr\u003eSegment=Consumer\u003cbr\u003eRegion=%{x}\u003cbr\u003eMargen sobre ventas (%)=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"Sin Descuento","marker":{"color":"#EF553B","pattern":{"shape":""}},"name":"Sin Descuento","offsetgroup":"Sin Descuento","orientation":"v","showlegend":true,"textposition":"auto","texttemplate":"%{y:.1f}","x":["Central","East","South","West"],"xaxis":"x","y":{"dtype":"f8","bdata":"SeUY605jP0CTrvxX\u002fC0\u002fQDvKqJZ9qDxAAMkp7NaFO0A="},"yaxis":"y","type":"bar"},{"alignmentgroup":"True","hovertemplate":"Con descuento=Sin Descuento\u003cbr\u003eSegment=Corporate\u003cbr\u003eRegion=%{x}\u003cbr\u003eMargen sobre ventas (%)=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"Sin Descuento","marker":{"color":"#EF553B","pattern":{"shape":""}},"name":"Sin Descuento","offsetgroup":"Sin Descuento","orientation":"v","showlegend":false,"textposition":"auto","texttemplate":"%{y:.1f}","x":["Central","East","South","West"],"xaxis":"x2","y":{"dtype":"f8","bdata":"yGB1v9BKP0BQaLhAmnY8QAvDfcbDsT1AAleK+DHhOEA="},"yaxis":"y2","type":"bar"},{"alignmentgroup":"True","hovertemplate":"Con descuento=Sin Descuento\u003cbr\u003eSegment=Home Office\u003cbr\u003eRegion=%{x}\u003cbr\u003eMargen sobre ventas (%)=%{y}\u003cextra\u003e\u003c\u002fextra\u003e","legendgroup":"Sin Descuento","marker":{"color":"#EF553B","pattern":{"shape":""}},"name":"Sin Descuento","offsetgroup":"Sin Descuento","orientation":"v","showlegend":false,"textposition":"auto","texttemplate":"%{y:.1f}","x":["Central","East","South","West"],"xaxis":"x3","y":{"dtype":"f8","bdata":"HOmgGTEpP0Bksd1nXfhAQF5dKHTZ3z1AL\u002fyIcTdMO0A="},"yaxis":"y3","type":"bar"}],                        {"template":{"data":{"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattermap":[{"type":"scattermap","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"pie":[{"automargin":true,"type":"pie"}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05}}},"xaxis":{"anchor":"y","domain":[0.0,0.31999999999999995],"title":{"text":"Region"}},"yaxis":{"anchor":"x","domain":[0.0,1.0],"title":{"text":"Margen sobre ventas (%)"}},"xaxis2":{"anchor":"y2","domain":[0.33999999999999997,0.6599999999999999],"matches":"x","title":{"text":"Region"}},"yaxis2":{"anchor":"x2","domain":[0.0,1.0],"matches":"y","showticklabels":false},"xaxis3":{"anchor":"y3","domain":[0.6799999999999999,0.9999999999999999],"matches":"x","title":{"text":"Region"}},"yaxis3":{"anchor":"x3","domain":[0.0,1.0],"matches":"y","showticklabels":false},"annotations":[{"font":{},"showarrow":false,"text":"Segment=Consumer","x":0.15999999999999998,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"},{"font":{},"showarrow":false,"text":"Segment=Corporate","x":0.49999999999999994,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"},{"font":{},"showarrow":false,"text":"Segment=Home Office","x":0.8399999999999999,"xanchor":"center","xref":"paper","y":1.0,"yanchor":"bottom","yref":"paper"}],"legend":{"title":{"text":"Con descuento"},"tracegroupgap":0},"title":{"text":"Margen sobre ventas (%) por Regi\u00f3n, Segmento y Descuento"},"barmode":"group"},                        {"responsive": true}                    ).then(function(){
+                            
+var gd = document.getElementById('6236026b-4d38-4893-a010-fe1dced54fa6');
+var x = new MutationObserver(function (mutations, observer) {{
+        var display = window.getComputedStyle(gd).display;
+        if (!display || display === 'none') {{
+            console.log([gd, 'removed!']);
+            Plotly.purge(gd);
+            observer.disconnect();
+        }}
+}});
+
+// Listen for the removal of the full notebook cells
+var notebookContainer = gd.closest('#notebook-container');
+if (notebookContainer) {{
+    x.observe(notebookContainer, {childList: true});
+}}
+
+// Listen for the clearing of the current output cell
+var outputEl = gd.closest('.output');
+if (outputEl) {{
+    x.observe(outputEl, {childList: true});
+}}
+
+                        })                };            </script> </div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
 <div class="jp-InputPrompt jp-InputArea-prompt">In [38]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
@@ -12380,10 +12449,9 @@ if (outputEl) {{
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Inicialmente en el análisis, se puede evidenciar que: Las operaciones Sin Descuento (4,798) sostienen el beneficio del negocio, mientras que las operaciones Con Descuento (5,196) concentran más volumen de ventas pero arrojan un beneficio total negativo (-34,590.58) y un promedio negativo (-6.66). Al mirar los tramos de Discount, se ve en qué porcentaje exacto el profit_promedio cae por debajo de cero.
-Impacto: Aplicar descuentos de forma amplia está destruyendo margen: se vende más en facturación, pero el beneficio ganado a precio normal se compensa en parte con operaciones que pierden dinero o dejan margen insuficiente.</p>
-<p>Decisión a tomar: Revisar y poner un tope o regla de aprobación a los descuentos altos (donde el profit_promedio es negativo), y exigir condiciones mínimas (como mayor cantidad o compras conjuntas) en lugar de rebajar el precio unitario sin control.
-Pendiente análisis por región y Segmentos.</p>
+<p>Diagnóstico global y margen: Las ventas sin descuento sostienen la rentabilidad del negocio (+$320.9k de beneficio acumulado), mientras que las operaciones con descuento generan pérdidas netas (-$34.5k). Evaluar el margen sobre ventas (Profit / Sales) junto al beneficio absoluto permite distinguir si una línea aporta volumen con margen ajustado o destruye valor directamente.</p>
+<p>Categorías, subcategorías y evolución temporal: El impacto negativo no es uniforme en todo el catálogo ni en toda la serie 2014–2017; conviene revisar las subcategorías específicas donde los descuentos empujan el margen a terreno negativo y contrastar esos picos con los periodos o campañas donde se concentran rebajas más altas.</p>
+<p>Regiones, segmentos y cautela con el beneficio recuperable: La región Central y los segmentos Consumer y Corporate concentran las mayores pérdidas asociadas a descuentos elevados (en torno al 30% promedio en los focos críticos). Al plantear cambios de política comercial (como topes de descuento o revisión de precios en subcategorías deficitarias), no debe asumirse automáticamente el 100% del beneficio perdido como recuperable, ya que recortar descuentos puede reducir también el volumen de ventas o el número de pedidos según la elasticidad de cada segmento y subcategoría.</p>
 </div>
 </div>
 </div>
