@@ -12,4 +12,7 @@ dependencies = [
     "python-calamine",
     "ipykernel",
     "plotly",
+    "nbformat>=4.2.0",
+    "nbconvert",
 ]
+
